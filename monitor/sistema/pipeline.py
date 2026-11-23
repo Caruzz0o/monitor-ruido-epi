@@ -26,7 +26,8 @@ from ..ruido.ponderacao import ponderar
 from ..ruido.tempo_freq import espectrograma
 from ..visao import caracteristicas as carac
 from ..visao.classificador import COM_PROTETOR, SEM_PROTETOR, probabilidade_sem
-from ..visao.roi import GIRO_MAX, DetectorRosto, giro_cabeca, lado_escondido, rois_orelhas, rois_por_lado
+from ..visao.roi import (GIRO_MAX, VISIVEL_MIN, DetectorRosto, giro_cabeca, lado_escondido, rois_orelhas,
+                         rois_por_lado)
 
 TAU_S = 0.5  # constante de tempo do filtro de cada orelha (SLOW do áudio: 1 s)
 GIRO_ENTRA, GIRO_SAI = 0.25, 0.15  # histerese em volta do GIRO_MAX: a orelha não some e volta a cada quadro
@@ -55,7 +56,7 @@ class VerificadorSemModelo:
     def verificar(self, quadro_bgr: np.ndarray, t: float | None = None) -> ResultadoEPI:
         altura, largura = quadro_bgr.shape[:2]
         rostos = self.detector.detectar(quadro_bgr)
-        orelhas = [o for r in rostos for o in rois_orelhas(r, largura, altura)]
+        orelhas = [o for r in rostos for o in rois_orelhas(r, largura, altura, visivel_min=VISIVEL_MIN)]
         return ResultadoEPI(None, rostos, orelhas)
 
 
@@ -121,7 +122,8 @@ class VerificadorClassificador(VerificadorSemModelo):
                     trilha.escondido = lado_escondido(trilha.giro)
                 elif nova or abs(trilha.giro) < GIRO_SAI:
                     trilha.escondido = None
-            for lado, roi in enumerate(rois_por_lado(rosto, largura, altura)):
+            # orelha escondida pela cabeça ou saindo pela borda da imagem: não classifica
+            for lado, roi in enumerate(rois_por_lado(rosto, largura, altura, visivel_min=VISIVEL_MIN)):
                 if roi is None or lado == trilha.escondido:
                     trilha.prob[lado] = None  # quando a orelha voltar a aparecer, começa do zero
                 else:

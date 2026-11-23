@@ -5,7 +5,7 @@ import pywt
 
 from monitor.visao import caracteristicas as ca
 from monitor.visao import classificador as cl
-from monitor.visao.roi import Caixa, DetectorRosto, giro_cabeca, rois_orelhas
+from monitor.visao.roi import VISIVEL_MIN, Caixa, DetectorRosto, giro_cabeca, rois_orelhas, rois_por_lado
 from monitor.visao.sh17 import contar_marcacoes, extrair_recortes, ler_nomes_classes, rotular_roi
 
 
@@ -79,6 +79,13 @@ def test_rois_das_orelhas_ficam_dentro_da_imagem():
     assert len(rois) == 2
     for r in rois:
         assert r.x >= 0 and r.y >= 0 and r.x + r.w <= 320 and r.y + r.h <= 240
+
+
+def test_orelha_saindo_pela_borda_e_descartada():
+    rosto = Caixa(230, 60, 80, 100)  # região da direita: x de 301 a 337, só 19 de 36 px dentro (53%)
+    esquerda, direita = rois_por_lado(rosto, 320, 240, visivel_min=VISIVEL_MIN)
+    assert esquerda is not None and direita is None
+    assert rois_por_lado(rosto, 320, 240)[1].w == 19  # sem o limite, o pedaço cortado seria classificado
 
 
 def _rosto_com_pontos(x_nariz):

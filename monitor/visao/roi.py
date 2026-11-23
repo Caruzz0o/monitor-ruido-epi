@@ -26,6 +26,12 @@ MODELO_YUNET = RAIZ / "modelos" / "face_detection_yunet_2023mar.onnx"
 # enquanto a do lado visível continua no mesmo lugar (cerca de 0,08 altura de rosto
 # para fora da caixa), qualquer que seja o giro.
 GIRO_MAX = 0.2
+# Quando a pessoa chega à borda da imagem, a região da orelha fica cortada e o recorte é
+# esticado até o tamanho fixo das características. Medido nos 1.116 recortes do SH17 no
+# enquadramento da câmera (lado de fora cortado): com 100% da região o modelo acerta 100%
+# dos "com protetor"; com 80%, 92%; com 70%, 86%; com 50%, 72%. Na demo, abaixo de 80%
+# visível a orelha é descartada, como a orelha escondida pela cabeça virada.
+VISIVEL_MIN = 0.8
 
 
 @dataclass
@@ -130,18 +136,24 @@ def lado_escondido(giro: float) -> int:
 
 def rois_por_lado(rosto: Caixa, largura: int, altura: int, frac_largura: float = 0.45,
                   frac_altura: float = 0.6, so_visiveis: bool = False,
-                  giro_max: float = GIRO_MAX) -> list[Caixa | None]:
+                  giro_max: float = GIRO_MAX, visivel_min: float = 0.0) -> list[Caixa | None]:
     """[esquerda, direita]: regiões laterais do rosto, na altura das orelhas.
 
-    None se a região cair fora da imagem ou, com so_visiveis, se for a orelha escondida
-    pela cabeça virada (|giro| > giro_max).
+    None se a região cair fora da imagem, se menos de visivel_min da área dela ficar
+    dentro da imagem (orelha saindo pela borda) ou, com so_visiveis, se for a orelha
+    escondida pela cabeça virada (|giro| > giro_max).
     """
     w = max(4, int(frac_largura * rosto.w))
     h = max(4, int(frac_altura * rosto.h))
     y = rosto.y + int(0.2 * rosto.h)
     esquerda = Caixa(rosto.x - int(0.75 * w), y, w, h)
     direita = Caixa(rosto.x + rosto.w - int(0.25 * w), y, w, h)
-    lados = [limitar(esquerda, largura, altura), limitar(direita, largura, altura)]
+    lados = []
+    for inteira in (esquerda, direita):
+        dentro = limitar(inteira, largura, altura)
+        if dentro is not None and dentro.w * dentro.h < visivel_min * inteira.w * inteira.h:
+            dentro = None
+        lados.append(dentro)
     giro = giro_cabeca(rosto) if so_visiveis else None
     if giro is not None and abs(giro) > giro_max:
         lados[lado_escondido(giro)] = None
@@ -149,11 +161,14 @@ def rois_por_lado(rosto: Caixa, largura: int, altura: int, frac_largura: float =
 
 
 def rois_orelhas(rosto: Caixa, largura: int, altura: int, frac_largura: float = 0.45,
-                 frac_altura: float = 0.6, giro_max: float | None = GIRO_MAX) -> list[Caixa]:
+                 frac_altura: float = 0.6, giro_max: float | None = GIRO_MAX,
+                 visivel_min: float = 0.0) -> list[Caixa]:
     """Regiões à esquerda e à direita do rosto, na altura das orelhas.
 
-    Com a cabeça virada (|giro| > giro_max), devolve só a região da orelha visível.
+    Com a cabeça virada (|giro| > giro_max), devolve só a região da orelha visível; com
+    visivel_min, deixa de fora a região cortada pela borda da imagem.
     """
     lados = rois_por_lado(rosto, largura, altura, frac_largura, frac_altura,
-                          so_visiveis=giro_max is not None, giro_max=giro_max or GIRO_MAX)
+                          so_visiveis=giro_max is not None, giro_max=giro_max or GIRO_MAX,
+                          visivel_min=visivel_min)
     return [c for c in lados if c is not None]

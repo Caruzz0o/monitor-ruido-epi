@@ -100,6 +100,21 @@ def test_pessoa_decidida_pela_media_das_orelhas(chances, esperado):
     assert r.sem_protetor is esperado
 
 
+class DetectorNaBorda:
+    """Rosto perto da borda direita: a região da orelha direita fica 47% fora da imagem."""
+
+    def detectar(self, img):
+        return [Caixa(230, 60, 80, 100)]
+
+
+def test_orelha_cortada_pela_borda_nao_entra_na_media():
+    # orelha esquerda sem protetor (0,9); se a cortada entrasse com 0,1, a média daria 0,5 e
+    # a pessoa sairia "com protetor"
+    r = _verificador(ModeloFalso([0.9, 0.1]), DetectorNaBorda()).verificar(QUADRO, t=0.0)
+    assert len(r.orelhas) == 1 and r.orelhas[0].x < 230
+    assert r.sem_protetor is True
+
+
 def test_orelha_escondida_com_histerese():
     det = DetectorVirando(x_nariz=172)  # giro 0,3: nariz para a direita, orelha direita escondida
     v = _verificador(ModeloFalso(), det)

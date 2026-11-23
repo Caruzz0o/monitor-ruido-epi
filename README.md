@@ -31,7 +31,9 @@ modelo, a câmera usa uma regra simples; sem a calibração, o nível em dB(A) �
 1. O YuNet acha o rosto e marca olhos e nariz. As regiões das orelhas ficam nas laterais do rosto.
 2. Se o nariz aponta para um lado (cabeça virada), a orelha desse lado está atrás da cabeça e
    a região dela é descartada. Há uma folga (histerese) para a orelha não sumir e voltar a
-   cada quadro.
+   cada quadro. Se a pessoa chega à borda e menos de 80% da região da orelha fica dentro da
+   imagem, essa orelha também é descartada: o pedaço cortado não se parece com os exemplos do
+   treino (nos recortes do SH17, com 70% da região o acerto em "com protetor" cai de 100% para 86%).
 3. O classificador dá a chance de "sem protetor" de cada orelha (fração das árvores do Random
    Forest). Essa chance passa por um filtro passa-baixas de 1ª ordem, com τ = 0,5 s, a mesma
    equação da resposta SLOW do áudio, então um quadro errado sozinho não muda a decisão.
