@@ -1,0 +1,18 @@
+{
+  "microfone": "Grupo de microfones (Realtek(R)",
+  "alto_falante": "Alto-falantes (Realtek(R) Audio",
+  "fundo_db": -69.76,
+  "app_fundo_db_a": null,
+  "degraus_validos": 1,
+  "reta_app_x_medido": {
+    "inclinacao": 0.9273612607419849,
+    "intercepto": 141.88752577229633,
+    "r2": 0.963567227727881,
+    "desvio_max_db": 2.1676143925539293
+  },
+  "fator_pa_por_unidade": 429.8812116643898,
+  "offset_db_media": 146.645,
+  "offset_db_desvio": 1.3567700615800748,
+  "linear": false,
+  "criterio": "microfone x app (todos os degraus com app)"
+}

@@ -1,0 +1,43 @@
+{
+  "microfone": "Grupo de microfones (Realtek(R)",
+  "alto_falante": "Alto-falantes (Realtek(R) Audio",
+  "repeticoes": 3,
+  "variacao_max_db_100hz_10khz": 14.064,
+  "atraso_ms": [
+    454.96,
+    454.69,
+    454.77
+  ],
+  "efeito_laeq": [
+    {
+      "cenario": "S1",
+      "laeq_original": 78.0,
+      "laeq_pelo_microfone": 76.08,
+      "diferenca_db": -1.92
+    },
+    {
+      "cenario": "S2",
+      "laeq_original": 83.0,
+      "laeq_pelo_microfone": 79.53,
+      "diferenca_db": -3.47
+    },
+    {
+      "cenario": "S5",
+      "laeq_original": 86.0,
+      "laeq_pelo_microfone": 82.72,
+      "diferenca_db": -3.28
+    },
+    {
+      "cenario": "S3",
+      "laeq_original": 88.0,
+      "laeq_pelo_microfone": 84.83,
+      "diferenca_db": -3.17
+    },
+    {
+      "cenario": "S4",
+      "laeq_original": 93.0,
+      "laeq_pelo_microfone": 89.86,
+      "diferenca_db": -3.14
+    }
+  ]
+}

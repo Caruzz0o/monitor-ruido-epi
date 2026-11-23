@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+desktop.ini
+
+# dados grandes ou de terceiros (regeneráveis ou baixados à parte)
+dados/sinteticos/*.wav
+dados/brutos/
+dados/sh17/
+dados/recortes/
+saidas/
+modelos/*.onnx
+modelos/epi_*
+modelos/calibracao_microfone.json

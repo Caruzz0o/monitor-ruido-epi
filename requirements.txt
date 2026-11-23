@@ -1,0 +1,9 @@
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+PyWavelets>=1.5
+scikit-learn>=1.3
+# OpenCV 4.x: a 5.0 tirou do pacote principal HOGDescriptor, CascadeClassifier e cv2.ml
+opencv-python>=4.10,<5
+sounddevice>=0.4     # leitura do microfone ao vivo (PortAudio)
+pytest>=8
