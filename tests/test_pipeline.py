@@ -130,6 +130,20 @@ def test_orelha_escondida_com_histerese():
     assert len(r.orelhas) == 2
 
 
+def test_faixa_de_status_diz_o_resultado_da_verificacao():
+    com = pl.ResultadoEPI(False, [Caixa(200, 100, 60, 80)])
+    sem = pl.ResultadoEPI(True, [Caixa(200, 100, 60, 80)])
+    sem_rosto = pl.ResultadoEPI(None)
+    # ruído alto e todos com protetor: verde, "com EPI" (antes ficava em "verificando")
+    assert pl.mensagem_status(False, True, com) == ("Ruido acima do limite: trabalhador com EPI", pl.VERDE)
+    assert pl.mensagem_status(False, False, com, modo_teste=True)[0] == "Modo teste: trabalhador com EPI"
+    # ainda sem decisão: nenhum rosto, nada verificado ou votação juntando quadros sem protetor
+    for resultado in (sem_rosto, None, sem):
+        assert pl.mensagem_status(False, True, resultado) == ("Ruido acima do limite: verificando EPI", pl.AMARELO)
+    assert pl.mensagem_status(True, True, sem)[1] == pl.VERMELHO
+    assert pl.mensagem_status(False, False, None) == ("Ruido abaixo do limite", pl.VERDE)
+
+
 def test_painel_mantem_tamanho_e_desenha():
     quadro = np.zeros((360, 480, 3), np.uint8)
     faixa = pl.faixa_espectrograma(np.random.default_rng(1).standard_normal(FS * 3), FS, 480, 80)

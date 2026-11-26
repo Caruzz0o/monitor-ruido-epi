@@ -13,7 +13,8 @@ Exemplos:
   python scripts/05_demo_camera.py --inicio 100 --tempo-liga 1      arquivo sintético, para apresentar
   python scripts/05_demo_camera.py --video demo.mp4 --audio-do-video --fator 0.8
   python scripts/05_demo_camera.py --imagem foto.jpg --inicio 150 --duracao 20 --sem-janela --saida saidas/demo.png
-Na janela: q ou Esc encerra; c calibra o microfone (digite o valor do decibelímetro no terminal).
+Na janela: q ou Esc encerra; c calibra o microfone (digite o valor do decibelímetro no terminal);
+s salva a tela atual (com o painel) em saidas/capturas/, pasta que não vai para o git.
 """
 
 import argparse
@@ -40,6 +41,19 @@ from monitor.visao.classificador import carregar  # noqa: E402
 INTERVALO_DETECCAO_S = 0.15  # verificação de EPI enquanto o gatilho está ligado
 INTERVALO_ESPECTRO_S = 0.25  # atualização da faixa de espectrograma
 DURACAO_CALIBRACAO_S = 5.0
+PASTA_CAPTURAS = RAIZ / "saidas" / "capturas"  # fotos da demo para o artigo; saidas/ não vai para o git
+AVISO_CAPTURA_S = 1.0  # tempo do aviso "tela salva" na janela (o aviso não entra na imagem salva)
+
+
+def salvar_captura(painel: np.ndarray, pasta: Path = PASTA_CAPTURAS) -> Path:
+    """Salva a tela atual da demo (câmera + painel) como PNG numerado, sem sobrescrever as anteriores."""
+    pasta.mkdir(parents=True, exist_ok=True)
+    n = 1 + max((int(p.stem.split("_")[1]) for p in pasta.glob("captura_*.png")
+                 if p.stem.split("_")[1].isdigit()), default=0)
+    caminho = pasta / f"captura_{n:03d}_{time.strftime('%Y%m%d_%H%M%S')}.png"
+    if not cv2.imwrite(str(caminho), painel):
+        raise OSError(f"não consegui gravar {caminho}")
+    return caminho
 
 
 def argumentos():
@@ -234,6 +248,7 @@ def main() -> None:
     votacao = VotacaoQuadros()
     escritor = painel = resultado = faixa = None
     alerta = ativo = False
+    aviso_ate, aviso = -np.inf, ""
     nivel = float("nan")
     seg_processado = int(np.floor(fonte.inicio)) - 1
     prox_deteccao = prox_espectro = -np.inf
@@ -284,10 +299,24 @@ def main() -> None:
                     escritor = cv2.VideoWriter(a.saida, cv2.VideoWriter_fourcc(*"mp4v"), fps, painel.shape[1::-1])
                 escritor.write(painel)
             if not a.sem_janela:
-                cv2.imshow("monitor de ruido e EPI", painel)
+                tela = painel
+                if time.perf_counter() < aviso_ate:  # aviso só na janela, não na imagem salva
+                    tela = painel.copy()
+                    cv2.putText(tela, aviso, (12, tela.shape[0] - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+                                (255, 255, 255), 2, cv2.LINE_AA)
+                cv2.imshow("monitor de ruido e EPI", tela)
                 tecla = cv2.waitKey(1 if captura is not None else max(1, int(1000 / fps))) & 0xFF
                 if tecla in (27, ord("q")):
                     break
+                if tecla == ord("s"):
+                    try:
+                        caminho = salvar_captura(painel)
+                        print(f"tela salva: {caminho}")
+                        aviso = f"tela salva: {caminho.name}"
+                    except OSError as erro:
+                        print(erro)
+                        aviso = "nao consegui salvar a tela"
+                    aviso_ate = time.perf_counter() + AVISO_CAPTURA_S
                 if tecla == ord("c") and fonte.ao_vivo:
                     try:
                         referencia = float(input("valor do decibelímetro agora, em dB(A): ").replace(",", "."))

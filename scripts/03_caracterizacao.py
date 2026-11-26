@@ -46,7 +46,7 @@ def figura_tempo(fs, p, gab):
     tc = (np.arange(seg.shape[0]) + 0.5) * bloco / fs
     axs[0].fill_between(tc, seg.min(axis=1), seg.max(axis=1), color=g.AZUL, lw=0)
     axs[0].set(xlim=(0, t[-1]), ylabel="p(t) (Pa)")
-    axs[0].set_title("(a) Pressão sonora de uma máquina (S1): o pedal liga e desliga a costura")
+    axs[0].set_title("(a) Pressão sonora, cenário S1")
 
     a, b = next((a, b) for a, b in maq["intervalos_ligada_s"] if b - a > 1.5)
     t0 = a + 1.0
@@ -63,18 +63,18 @@ def figura_tempo(fs, p, gab):
                     fontsize=7, color=g.TINTA_2)
         axs[1].set_ylim(-1.25 * np.max(np.abs(pz)), 1.35 * np.max(np.abs(pz)))
     axs[1].set(xlim=(0, 60), xlabel="tempo a partir de t0 (ms)", ylabel="p(t) (Pa)")
-    axs[1].set_title("(b) Zoom de 60 ms: cada agulhada excita as ressonâncias da estrutura")
+    axs[1].set_title("(b) Detalhe de 60 ms")
 
     tm, media, var = nv.media_variancia_deslizantes(p, fs, janela_s=0.5, passo_s=0.05)
     lim_media = max(5.0, 1.3 * float(np.max(np.abs(media))) * 1000)
     sombrear_ligada(axs[2], maq["intervalos_ligada_s"], rotulo=False)
     axs[2].plot(tm, media * 1000, color=g.AZUL, lw=0.9)
     axs[2].set(xlim=(0, t[-1]), ylim=(-lim_media, lim_media), ylabel="média (mPa)")
-    axs[2].set_title("(c) Média em janelas de 0,5 s: fica perto de zero (faixas cinza: máquina ligada, pelo gabarito)")
+    axs[2].set_title("(c) Média em janelas de 0,5 s")
     sombrear_ligada(axs[3], maq["intervalos_ligada_s"], rotulo=False)
     axs[3].plot(tm, var, color=g.AZUL, lw=0.9)
     axs[3].set(xlim=(0, t[-1]), xlabel="tempo (s)", ylabel="variância (Pa²)")
-    axs[3].set_title("(d) Variância em janelas de 0,5 s: segue os ciclos da máquina, o ruído não é estacionário")
+    axs[3].set_title("(d) Variância em janelas de 0,5 s")
     return fig, {"cv_variancia": float(np.std(var) / np.mean(var)), "media_max_mpa": float(np.max(np.abs(media)) * 1000)}
 
 
@@ -98,7 +98,7 @@ def figura_espectro(fs1, p1, gab1, fs3, p3, gab3):
              va="top", fontsize=6.5, color=g.TINTA_SUAVE)
     ax1.set(xlim=(20, 20000), ylim=(topo - 85, topo), xlabel="Frequência (Hz)",
             ylabel="DEP (dB re (20 µPa)²/Hz)")
-    ax1.set_title(f"(a) S1: f0 estimado {g.virgula(f0e, 2)} Hz, gabarito {g.virgula(f0, 2)} Hz")
+    ax1.set_title("(a) Espectro de Welch, cenário S1")
     ax1.legend(loc="upper right", facecolor="white", frameon=True, edgecolor="none", framealpha=1.0)
 
     # S3: as fundamentais das 8 máquinas aparecem como picos entre 60 e 100 Hz
@@ -120,7 +120,7 @@ def figura_espectro(fs1, p1, gab1, fs3, p3, gab3):
     y_topo = float(np.max(nivel)) + 4
     ax2.plot(verdade, np.full(verdade.size, y_topo), ls="none", marker="v", ms=4, color=g.TINTA_2)
     ax2.set(xlim=(58, 100), ylim=(y_topo - 40, y_topo + 3), xlabel="Frequência (Hz)")
-    ax2.set_title(f"(b) S3: {len(casados)} de {verdade.size} máquinas\n(▼ f0 do gabarito, ○ pico detectado)")
+    ax2.set_title("(b) Fundamentais, cenário S3\n(▼ gabarito, ○ pico detectado)")
     erro = [abs(casados[v] - v) for v in casados]
     return fig, {"f0_estimado_s1": f0e, "f0_gabarito_s1": f0, "harmonicas_s1": len(hs),
                  "maquinas_identificadas_s3": len(casados), "erro_medio_f0_s3_hz": float(np.mean(erro)) if erro else None}
@@ -140,8 +140,7 @@ def figura_bandas(fs, p):
     ax.set_xticks(x, [g.rotulo_freq(v) for v in fc], rotation=90)
     ax.set(xlim=(-0.5, x[-1] + 0.5), xlabel="Frequência central da banda de 1/3 de oitava (Hz)",
            ylabel="Nível da banda (dB)")
-    ax.set_title(f"(c) S3, 8 máquinas: a ponderação A atenua os graves; a banda mais forte em dB(A) é a de "
-                 f"{g.rotulo_freq(float(fc[np.argmax(la)]))} Hz")
+    ax.set_title("Bandas de 1/3 de oitava, cenário S3")
     ax.legend(loc="lower right")
     return fig, {"LZeq_s3": lzeq, "LAeq_s3": laeq, "banda_dominante_A_hz": float(fc[np.argmax(la)]),
                  "banda_dominante_Z_hz": float(fc[np.argmax(lz)])}
@@ -178,7 +177,7 @@ def figura_tempo_frequencia(fs, p, gab):
              label="impacto da rebitadeira (gabarito)")
     ax1.set(ylim=(40, 10000), xlim=(0, duracao), xlabel="tempo (s)", ylabel="Frequência (Hz)")
     ax1.set_xticks(np.arange(0, duracao + 1, 2))
-    ax1.set_title("(a) S4: espectrograma (STFT, janela de 50 ms), ciclos das máquinas e impactos")
+    ax1.set_title("(a) Espectrograma (STFT), cenário S4")
     ax1.legend(loc="lower right", facecolor="white", frameon=True, edgecolor="none")
     fig.colorbar(m, ax=ax1, label="DEP (dB re (20 µPa)²/Hz)", pad=0.01)
 
@@ -202,11 +201,11 @@ def figura_tempo_frequencia(fs, p, gab):
                    rasterized=True)
     ax2.set_yscale("log")
     ax2.set(ylim=(50, 8000), xlim=(-125, 125), xlabel="tempo em torno do impacto (ms)", ylabel="Frequência (Hz)")
-    ax2.set_title(f"(b) STFT: impacto com {g.virgula(larg_stft * 1000, 0)} ms em 4 kHz")
+    ax2.set_title("(b) STFT em torno de um impacto")
     ax3 = fig.add_subplot(grade[1, 1], sharey=ax2)
     m3 = ax3.pcolormesh(tw * 1000, fw, Wdb, cmap=g.MAPA_SEQUENCIAL, vmin=-50, vmax=0, shading="auto", rasterized=True)
     ax3.set(xlim=(-125, 125), xlabel="tempo em torno do impacto (ms)")
-    ax3.set_title(f"(c) Wavelet: impacto com {g.virgula(larg_cwt * 1000, 1)} ms em 4 kHz")
+    ax3.set_title("(c) Wavelet em torno de um impacto")
     fig.colorbar(m3, ax=[ax2, ax3], label="dB relativo ao máximo", pad=0.01)
     for ax in (ax2, ax3):
         ax.axhline(alvo, color=g.TINTA_SUAVE, lw=0.6, ls=":")

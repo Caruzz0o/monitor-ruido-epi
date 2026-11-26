@@ -84,7 +84,7 @@ def figura_gatilho():
     ax1.axhline(cfg.limiar_desliga_db, color=g.TINTA_SUAVE, lw=0.8, ls=":",
                 label=f"desliga: {g.virgula(cfg.limiar_desliga_db)} dB(A)")
     ax1.set(ylim=(piso, 106), ylabel="Nível (dB(A))")
-    ax1.set_title("(a) Linha do tempo sintética: blocos de 1 min com LAeq conhecido (faixas claras: acima do limite)")
+    ax1.set_title("(a) Nível na linha do tempo de 8 min")
     ax1.legend(loc="lower center", ncols=2, fontsize=6.5, facecolor="white", frameon=True, edgecolor="none",
                framealpha=1.0)
 
@@ -96,8 +96,7 @@ def figura_gatilho():
     ax2.set_yticks([2, 1, 0], [nome for nome, _, _ in linhas])
     ax2.set(xlim=(0, t_las[-1]), ylim=(-0.6, 2.6), xlabel="tempo (s)")
     ax2.grid(axis="y", visible=False)
-    ax2.set_title(f"(b) Com histerese: {m['comutacoes']} comutações, F1 = {g.virgula(m['f1'], 2)}. "
-                  f"Sem histerese: {m_ing['comutacoes']} comutações, F1 = {g.virgula(m_ing['f1'], 2)}")
+    ax2.set_title("(b) Acionamentos do gatilho")
     return fig, m, m_ing
 
 
@@ -145,7 +144,7 @@ def figura_dose():
     ax.set_xticks(range(7, 17), [f"{h:02d}:00" for h in range(7, 17)])
     ax.set(xlim=(7, 16), ylim=(0, max(110, 100 * acum3 + 15)), xlabel="hora do dia",
            ylabel="dose acumulada (%)")
-    ax.set_title("(c) Jornada simulada de 8 h com os níveis medidos nos cenários (rótulos: cenário e dB(A))")
+    ax.set_title("Dose acumulada na jornada simulada")
     ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.93))
 
     niveis = [nivel[c] for _, _, c in JORNADA]

@@ -96,6 +96,8 @@ def main() -> None:
     ap.add_argument("--tipo-justo", default="svm", choices=("svm", "rf"))
     ap.add_argument("--carac-justo", default="hog")
     ap.add_argument("--refazer", action="store_true", help="refaz os recortes mesmo se já estiverem guardados")
+    ap.add_argument("--so-figuras", action="store_true",
+                    help="só refaz as figuras fig05c e fig05d com a tabela já salva (não treina nem troca o modelo)")
     a = ap.parse_args()
 
     if CACHE.exists() and not a.refazer:
@@ -130,7 +132,7 @@ def main() -> None:
                         rec.shape[1], rec.shape[0]])
 
     g.aplicar_estilo()
-    print(f"figura: {g.salvar(g.mosaico(recortes, y, ROTULO, 'Recortes no enquadramento da câmera: laterais do rosto detectado pelo OpenCV'), 'fig05c_recortes_camera')}")
+    print(f"figura: {g.salvar(g.mosaico(recortes, y, ROTULO, 'Regiões das orelhas no enquadramento da câmera'), 'fig05c_recortes_camera')}")
 
     # 1. o modelo dos recortes justos, aplicado neste enquadramento
     base = RAIZ / a.modelo_justo
@@ -141,6 +143,12 @@ def main() -> None:
         transferido = cl.metricas(y, cl.prever(modelo, pad.aplicar(X)))
         print(f"modelo do script 06 ({base.name}) neste enquadramento: acurácia {transferido['acuracia']:.3f}, "
               f"F1 {transferido['f1']:.3f}, matriz [com, sem] {transferido['matriz_confusao']}")
+
+    if a.so_figuras:
+        with open(g.PASTA_TABELAS / "classificador_camera.csv", encoding="utf-8") as arq:
+            linhas = [{**l, "f1": float(l["f1"]), "f1_desvio": float(l["f1_desvio"])} for l in csv.DictReader(arq)]
+        figura_f1(linhas, transferido)
+        return
 
     # 2. treinado com recortes neste enquadramento: k dobras (por foto) em cada sorteio, média dos sorteios
     linhas = []
@@ -181,25 +189,7 @@ def main() -> None:
         w.writeheader()
         w.writerows(linhas)
 
-    fig, ax = plt.subplots(figsize=(g.DUAS_COLUNAS, 2.6), constrained_layout=True)
-    x = np.arange(len(CONJUNTOS))
-    for desloc, clf, cor, rotulo in ((-0.2, "svm", g.AZUL, "SVM (cv2.ml)"),
-                                     (0.2, "rf", g.LARANJA, "Random Forest (cv2.ml)")):
-        sel = [next(l for l in linhas if l["caracteristicas"] == n and l["classificador"] == clf) for n in CONJUNTOS]
-        ax.bar(x + desloc, [l["f1"] for l in sel], 0.38, color=cor, label=rotulo,
-               yerr=[l["f1_desvio"] for l in sel], error_kw={"elinewidth": 0.7, "capsize": 2, "ecolor": g.TINTA})
-    ax.axhline(0.5, color=g.TINTA_SUAVE, lw=0.8, ls=":", label="acaso")
-    if transferido is not None:
-        ax.axhline(transferido["f1"], color=g.TINTA, lw=1.0, ls="--",
-                   label=f"modelo dos recortes justos: F1 = {g.virgula(transferido['f1'], 2)}")
-    ax.set_xticks(x, [NOME_EXIBICAO[n] for n in CONJUNTOS])
-    ax.set(ylim=(0, 1.15), ylabel="F1 (classe sem protetor)")
-    ax.set_yticks(np.arange(0, 1.01, 0.2))
-    ax.set_title(f"Enquadramento da câmera: {n_cada} regiões de cada classe, média de {a.sorteios} sorteios "
-                 f"(barras: desvio nas dobras)\nEscolhido: {NOME_EXIBICAO[melhor[1]]} + {melhor[2].upper()}, "
-                 f"F1 = {g.virgula(melhor[0], 2)}")
-    ax.legend(loc="upper center", ncols=4, fontsize=6.5)
-    print(f"figura: {g.salvar(fig, 'fig05d_camera')}")
+    figura_f1(linhas, transferido)
 
     _, nome, clf, X = melhor
     pad = cl.Padronizador.ajustar(X)
@@ -210,6 +200,24 @@ def main() -> None:
     cl.salvar(modelo, pad, base)
     print(f"modelo para a câmera salvo em {base}.yml\npara a demo: python scripts/05_demo_camera.py --microfone "
           f"--modelo {base.relative_to(RAIZ)} --tipo {clf} --carac {','.join(CONJUNTOS[nome])}")
+
+
+def figura_f1(linhas, transferido):
+    """fig05d: F1 de cada combinação de características e classificador (barras: desvio nas dobras)."""
+    fig, ax = plt.subplots(figsize=(g.DUAS_COLUNAS, 2.4), constrained_layout=True)
+    x = np.arange(len(CONJUNTOS))
+    for desloc, clf, cor, rotulo in ((-0.2, "svm", g.AZUL, "SVM"), (0.2, "rf", g.LARANJA, "Random Forest")):
+        sel = [next(l for l in linhas if l["caracteristicas"] == n and l["classificador"] == clf) for n in CONJUNTOS]
+        ax.bar(x + desloc, [l["f1"] for l in sel], 0.38, color=cor, label=rotulo,
+               yerr=[l["f1_desvio"] for l in sel], error_kw={"elinewidth": 0.7, "capsize": 2, "ecolor": g.TINTA})
+    ax.axhline(0.5, color=g.TINTA_SUAVE, lw=0.8, ls=":", label="acaso")
+    if transferido is not None:
+        ax.axhline(transferido["f1"], color=g.TINTA, lw=1.0, ls="--", label="treino com recortes justos")
+    ax.set_xticks(x, [NOME_EXIBICAO[n] for n in CONJUNTOS])
+    ax.set(ylim=(0, 1.1), ylabel="F1 (sem protetor)")
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
+    ax.legend(loc="upper center", ncols=4, fontsize=6.5)
+    print(f"figura: {g.salvar(fig, 'fig05d_camera')}")
 
 
 if __name__ == "__main__":

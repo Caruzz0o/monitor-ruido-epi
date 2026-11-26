@@ -18,7 +18,8 @@ variância deslizantes e dose da NR-15.
 | `demo_audio_sintetico.bat` | Áudio sintético com resposta conhecida: o ruído passa de 85 dB(A) em cerca de 20 s |
 | `ensaio_microfone.bat` | Ensaio do microfone como sistema: linearidade, calibração com app de decibelímetro e resposta em frequência (fig06a, fig06b) |
 
-Na janela, `q` ou `Esc` encerra. Os atalhos usam o modelo treinado no enquadramento da câmera
+Na janela, `q` ou `Esc` encerra e `s` salva a tela atual (câmera e painel) em
+`saidas/capturas/`, pasta que não vai para o git, para usar as fotos no artigo ou nos slides. Os atalhos usam o modelo treinado no enquadramento da câmera
 (script 07) quando ele existe.
 
 Num clone novo, três coisas não vêm junto e são geradas na própria máquina: o detector de
@@ -39,6 +40,9 @@ modelo, a câmera usa uma regra simples; sem a calibração, o nível em dB(A) �
    equação da resposta SLOW do áudio, então um quadro errado sozinho não muda a decisão.
 4. Cada pessoa é decidida pela média das orelhas visíveis, e o alerta sai quando há "sem
    protetor" em 6 dos últimos 10 quadros verificados.
+5. A faixa no topo da janela resume a decisão: verde com "trabalhador com EPI" quando todas as
+   pessoas vistas estão com protetor, amarela ("verificando EPI") enquanto ainda não há decisão e
+   vermelha no alerta. Com o ruído abaixo do limite, fica verde com "Ruido abaixo do limite".
 
 ## Instalação
 
@@ -62,6 +66,9 @@ python scripts/01_gerar_sinteticos.py    # áudios sintéticos calibrados + gaba
 python scripts/02_ponderacao_A.py        # fig02: H(s) da ponderação A e erro da bilinear
 python scripts/03_caracterizacao.py      # fig03a–d: tempo, espectro, bandas, STFT × wavelet
 python scripts/04_exposicao_nr15.py      # fig04a–b: gatilho × gabarito e dose numa jornada de 8 h
+python scripts/10_fluxograma.py          # fig01: diagrama de blocos do sistema
+python scripts/11_exemplo_analise.py     # exemplo curto da análise (é o código mostrado no artigo)
+python scripts/12_figura_amostragem.py   # fig00: sinal contínuo e amostrado (fundamentação)
 python -m pytest                         # testes automatizados
 ```
 
@@ -160,7 +167,7 @@ calibração foi salva. Por isso os atalhos da demo usam `--exclusivo`.
 | `monitor/ruido/` | `ponderacao` (A, C, Z: Laplace → bilinear), `niveis` (calibração, SLOW/FAST, Leq, estatísticas), `exposicao` (NR-15, dose), `espectral` (Welch, f0, harmônicas, bandas), `tempo_freq` (STFT, CWT), `sintese` (ruído da fábrica com gabarito), `arquivos` (WAV calibrado) |
 | `monitor/visao/` | OpenCV: `roi` (YuNet/Haar e regiões das orelhas), `caracteristicas` (pixels, FFT-2D, wavelet 2D como banco de filtros, HOG, cor HSV), `classificador` (SVM e Random Forest do `cv2.ml`), `sh17` (leitura do dataset) |
 | `monitor/sistema/` | `gatilho` (histerese e votação N de M), `pipeline` (verificador de EPI e painel) |
-| `scripts/` | 00 a 09 e 99, descritos acima |
+| `scripts/` | 00 a 12 e 99, descritos acima |
 | `tests/` | pytest |
 
 ## Dados sintéticos

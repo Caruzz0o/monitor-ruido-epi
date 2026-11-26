@@ -180,6 +180,24 @@ def faixa_espectrograma(p_trecho, fs: float, largura: int, altura: int, fmax: fl
     return cv2.applyColorMap(img, cv2.COLORMAP_INFERNO)
 
 
+def mensagem_status(alerta: bool, gatilho_ativo: bool, resultado: ResultadoEPI | None = None,
+                    modo_teste: bool = False) -> tuple[str, tuple]:
+    """Texto e cor da faixa de status no topo do painel.
+
+    Com o ruído acima do limite (ou no modo teste), a faixa diz o resultado da verificação: vermelha com
+    o alerta, verde quando todas as pessoas vistas estão com protetor e amarela enquanto ainda não há
+    decisão (nenhum rosto, ou a votação ainda juntando quadros). As fontes Hershey não têm acentos.
+    """
+    if alerta:
+        return "ALERTA: trabalhador sem protetor auricular", VERMELHO
+    if not (gatilho_ativo or modo_teste):
+        return "Ruido abaixo do limite", VERDE
+    inicio = "Modo teste" if modo_teste else "Ruido acima do limite"
+    if resultado is not None and resultado.sem_protetor is False:
+        return f"{inicio}: trabalhador com EPI", VERDE
+    return f"{inicio}: verificando EPI", AMARELO
+
+
 def desenhar_painel(quadro: np.ndarray, nivel_db: float, gatilho_ativo: bool, alerta: bool,
                     resultado: ResultadoEPI | None = None, faixa: np.ndarray | None = None,
                     limiar_db: float = 85.0, escala_db=(40.0, 110.0), observacao: str | None = None,
@@ -215,14 +233,7 @@ def desenhar_painel(quadro: np.ndarray, nivel_db: float, gatilho_ativo: bool, al
             cor = AMARELO if rot is None else (VERMELHO if rot == SEM_PROTETOR else VERDE)
             cv2.rectangle(saida, (o.x, o.y), (o.x + o.w, o.y + o.h), cor, 2)
 
-    if alerta:
-        texto, cor = "ALERTA: trabalhador sem protetor auricular", VERMELHO
-    elif modo_teste:
-        texto, cor = "Modo teste: verificando EPI sem depender do ruido", AMARELO
-    elif gatilho_ativo:
-        texto, cor = "Ruido acima do limite: verificando EPI", AMARELO
-    else:
-        texto, cor = "Ruido abaixo do limite", VERDE
+    texto, cor = mensagem_status(alerta, gatilho_ativo, resultado, modo_teste)
     cv2.rectangle(saida, (0, 0), (largura, 40), cor, -1)
     cv2.putText(saida, texto, (12, 27), _FONTE, 0.7, ESCURO if cor == AMARELO else BRANCO, 2, cv2.LINE_AA)
     return saida
