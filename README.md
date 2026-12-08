@@ -9,6 +9,23 @@ o sistema emite um alerta. O áudio é o centro do estudo: ponderação A deriva
 de transferência em Laplace, FFT/Welch, bandas de 1/3 de oitava, STFT, wavelet, média e
 variância deslizantes e dose da NR-15.
 
+## Autores
+
+- Felipe Caruzzo Rosini ([@Caruzz0o](https://github.com/Caruzz0o))
+- João Victor Lourenço
+- João Vitor Prissão Oliveira ([@JoaoPrissao](https://github.com/JoaoPrissao) · [LinkedIn](https://www.linkedin.com/in/joao-vitor-prissao-oliveira-784622374))
+- José Matheus Cristo
+- Pedro Cavalcante Antunes
+
+Universidade Tecnológica Federal do Paraná (UTFPR), câmpus Apucarana.
+
+**Como citar:** F. C. Rosini, J. V. Lourenço, J. V. P. Oliveira, J. M. Cristo e P. C. Antunes,
+"Análise do ruído de uma confecção de bonés por meio de sinais e sistemas lineares e
+verificação automática de protetor auricular: um estudo de caso", estudo de caso da disciplina
+Análise de Sistemas Lineares (SLCO4A), UTFPR, câmpus Apucarana, 2026.
+
+© 2026 os autores. Todos os direitos reservados.
+
 ## Atalhos (duplo clique na pasta do projeto)
 
 | Arquivo | O que faz |
